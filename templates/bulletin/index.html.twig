@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bulletin{% endblock %}
+
+{% block body %}
+<h1>Bulletin de notes</h1>
+
+<form method="get" class="card no-print">
+    <label for="etudiant">Étudiant</label>
+    <select name="etudiant" id="etudiant" onchange="this.form.submit()">
+        <option value="">-- Choisir un étudiant --</option>
+        {% for e in etudiants %}
+            <option value="{{ e.id }}" {{ etudiant and etudiant.id == e.id ? 'selected' : '' }}>
+                {{ e.nom }} {{ e.prenom }} ({{ e.classe.nom }})
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+{% if etudiant %}
+<div class="card">
+    <h2>{{ etudiant.nom }} {{ etudiant.prenom }}</h2>
+    <p>Classe : {{ etudiant.classe.nom }}</p>
+
+    <table>
+        <thead>
+            <tr><th>Module</th><th>Coef.</th><th>Contrôles</th><th>Moyenne</th></tr>
+        </thead>
+        <tbody>
+        {% for l in lignes %}
+            <tr>
+                <td>{{ l.module.nom }}</td>
+                <td>{{ l.module.coefficient }}</td>
+                <td>
+                    {% for d in l.details %}
+                        {{ d.controle.titre }} (coef {{ d.controle.coefficient }}) : {{ d.note }}<br>
+                    {% else %}
+                        Aucune note
+                    {% endfor %}
+                </td>
+                <td>{{ l.moyenne is not null ? l.moyenne|number_format(2, ',', ' ') : '-' }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p><strong>Moyenne générale :</strong>
+        {{ moyenneGenerale is not null ? moyenneGenerale|number_format(2, ',', ' ') ~ ' / 20' : '-' }}</p>
+    <p><strong>Décision :</strong> {{ decision ?? '-' }}</p>
+
+    <button type="button" onclick="window.print()">Imprimer / Télécharger en PDF</button>
+</div>
+{% endif %}
+{% endblock %}
