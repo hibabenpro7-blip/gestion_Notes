@@ -23,7 +23,7 @@ class Etudiant
 
     #[ORM\ManyToOne(inversedBy: 'etudiants')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?classe $classe = null;
+    private ?Classe $classe = null;
 
     /**
      * @var Collection<int, Note>
@@ -65,12 +65,12 @@ class Etudiant
         return $this;
     }
 
-    public function getClasse(): ?classe
+    public function getClasse(): ?Classe
     {
         return $this->classe;
     }
 
-    public function setClasse(?classe $classe): static
+    public function setClasse(?Classe $classe): static
     {
         $this->classe = $classe;
 
