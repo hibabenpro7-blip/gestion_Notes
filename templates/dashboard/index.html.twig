@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block body %}
+    <h1>Tableau de bord</h1>
+    <p class="subtitle">Application de gestion de notes scolaires : classes, modules, contrôles, saisie des notes et bulletins.</p>
+
+    <div class="stats">
+        <div class="card stat">
+            <span class="stat-number">{{ nbClasses }}</span>
+            <span class="stat-label">Classes</span>
+        </div>
+        <div class="card stat">
+            <span class="stat-number">{{ nbEtudiants }}</span>
+            <span class="stat-label">Étudiants</span>
+        </div>
+        <div class="card stat">
+            <span class="stat-number">{{ nbModules }}</span>
+            <span class="stat-label">Modules</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Accès rapide</h2>
+        <p>
+            <a class="btn" href="/classes">Classes &amp; Étudiants</a>
+            <a class="btn" href="/modules">Modules</a>
+            <a class="btn" href="/controles">Contrôles</a>
+            <a class="btn" href="/notes">Saisie des notes</a>
+            <a class="btn" href="/bulletin">Bulletin</a>
+        </p>
+    </div>
+{% endblock %}
