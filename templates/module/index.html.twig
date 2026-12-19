@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Modules{% endblock %}
+
+{% block body %}
+<h1>Gestion des Modules</h1>
+
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
+        <p class="alert alert-{{ type }}">{{ message }}</p>
+    {% endfor %}
+{% endfor %}
+
+<section class="card">
+    <h2>Ajouter un module</h2>
+    <form method="post" action="{{ path('app_module') }}">
+        <label>Nom du module
+            <input type="text" name="nom" required>
+        </label>
+        <label>Coefficient
+            <input type="number" name="coefficient" min="0.1" step="any" required>
+        </label>
+        <label>Classe
+            <select name="classe_id" required>
+                <option value="">-- Choisir --</option>
+                {% for classe in classes %}
+                    <option value="{{ classe.id }}">{{ classe.nom }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Ajouter</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Liste des modules</h2>
+    <table>
+        <thead>
+            <tr><th>#</th><th>Module</th><th>Coefficient</th><th>Classe</th></tr>
+        </thead>
+        <tbody>
+        {% for module in modules %}
+            <tr>
+                <td>{{ module.id }}</td>
+                <td>{{ module.nom }}</td>
+                <td>{{ module.coefficient }}</td>
+                <td>{{ module.classe.nom }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucun module pour le moment.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

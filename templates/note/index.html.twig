@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Saisie des Notes{% endblock %}
+
+{% block body %}
+<h1>Saisie des Notes</h1>
+
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
+        <p class="alert alert-{{ type }}">{{ message }}</p>
+    {% endfor %}
+{% endfor %}
+
+{% for erreur in erreurs %}
+    <p class="alert alert-error">{{ erreur }}</p>
+{% endfor %}
+
+<section class="card">
+    <h2>Choisir un contrôle</h2>
+    <form method="get" action="{{ path('app_note') }}">
+        <select name="controle" onchange="this.form.submit()">
+            <option value="">-- Sélectionner --</option>
+            {% for c in controles %}
+                <option value="{{ c.id }}" {{ controle and controle.id == c.id ? 'selected' : '' }}>
+                    {{ c.module.classe.nom }} — {{ c.module.nom }} — {{ c.titre }}
+                </option>
+            {% endfor %}
+        </select>
+        <noscript><button type="submit">Afficher</button></noscript>
+    </form>
+</section>
+
+{% if controle %}
+<section class="card">
+    <h2>{{ controle.titre }} — {{ controle.module.nom }} ({{ controle.module.classe.nom }})</h2>
+
+    {% if etudiants is empty %}
+        <p>Aucun étudiant dans cette classe.</p>
+    {% else %}
+        <form method="post" action="{{ path('app_note', {controle: controle.id}) }}">
+            <table>
+                <thead>
+                    <tr><th>Nom</th><th>Prénom</th><th>Note (/20)</th></tr>
+                </thead>
+                <tbody>
+                {% for etudiant in etudiants %}
+                    <tr>
+                        <td>{{ etudiant.nom }}</td>
+                        <td>{{ etudiant.prenom }}</td>
+                        <td>
+                            <input type="number" name="notes[{{ etudiant.id }}]"
+                                   min="0" max="20" step="0.25"
+                                   value="{{ saisies[etudiant.id] ?? valeurs[etudiant.id] ?? '' }}">
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <button type="submit">Enregistrer les notes</button>
+        </form>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}
