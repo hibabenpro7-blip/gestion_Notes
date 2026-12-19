@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Classes &amp; Étudiants{% endblock %}
+
+{% block body %}
+    <h1>Classes &amp; Étudiants</h1>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>Ajouter une classe</h2>
+            {{ form_start(classeForm) }}
+                {{ form_widget(classeForm) }}
+                <button type="submit">Ajouter la classe</button>
+            {{ form_end(classeForm) }}
+        </section>
+
+        <section class="card">
+            <h2>Inscrire un étudiant</h2>
+            {{ form_start(etudiantForm) }}
+                {{ form_widget(etudiantForm) }}
+                <button type="submit">Inscrire l'étudiant</button>
+            {{ form_end(etudiantForm) }}
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>Effectifs par classe</h2>
+        <table>
+            <thead>
+                <tr><th>Classe</th><th>Effectif</th></tr>
+            </thead>
+            <tbody>
+            {% for classe in classes %}
+                <tr>
+                    <td>{{ classe.nom }}</td>
+                    <td>{{ classe.etudiants|length }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="2" class="empty">Aucune classe enregistrée.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>Liste des étudiants</h2>
+        <table>
+            <thead>
+                <tr><th>Nom</th><th>Prénom</th><th>Classe</th></tr>
+            </thead>
+            <tbody>
+            {% for etudiant in etudiants %}
+                <tr>
+                    <td>{{ etudiant.nom }}</td>
+                    <td>{{ etudiant.prenom }}</td>
+                    <td>{{ etudiant.classe.nom }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="empty">Aucun étudiant inscrit.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}
