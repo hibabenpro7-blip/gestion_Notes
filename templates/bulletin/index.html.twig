@@ -4,7 +4,7 @@
 
 {% block body %}
 <h1>Bulletin de notes</h1>
-
+{% if not estEtudiant %}
 <form method="get" class="card no-print">
     <label for="etudiant">Étudiant</label>
     <select name="etudiant" id="etudiant" onchange="this.form.submit()">
@@ -16,7 +16,7 @@
         {% endfor %}
     </select>
 </form>
-
+{% endif %}
 {% if etudiant %}
 <div class="card">
     <h2>{{ etudiant.nom }} {{ etudiant.prenom }}</h2>

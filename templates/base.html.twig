@@ -14,12 +14,26 @@
     <nav class="navbar">
         <a class="brand" href="/">Gestion de Notes</a>
         <ul>
-            <li><a href="/" class="{{ chemin == '/' ? 'active' : '' }}">Accueil</a></li>
-            <li><a href="/classes" class="{{ chemin starts with '/classes' ? 'active' : '' }}">Classes</a></li>
-            <li><a href="/modules" class="{{ chemin starts with '/modules' ? 'active' : '' }}">Modules</a></li>
-            <li><a href="/controles" class="{{ chemin starts with '/controles' ? 'active' : '' }}">Contrôles</a></li>
-            <li><a href="/notes" class="{{ chemin starts with '/notes' ? 'active' : '' }}">Notes</a></li>
-            <li><a href="/bulletin" class="{{ chemin starts with '/bulletin' ? 'active' : '' }}">Bulletin</a></li>
+            {% if is_granted('ROLE_PROF') %}
+                <li><a href="/" class="{{ chemin == '/' ? 'active' : '' }}">Accueil</a></li>
+                <li><a href="/classes" class="{{ chemin starts with '/classes' ? 'active' : '' }}">Classes</a></li>
+                <li><a href="/modules" class="{{ chemin starts with '/modules' ? 'active' : '' }}">Modules</a></li>
+                <li><a href="/controles" class="{{ chemin starts with '/controles' ? 'active' : '' }}">Contrôles</a></li>
+                <li><a href="/notes" class="{{ chemin starts with '/notes' ? 'active' : '' }}">Notes</a></li>
+                <li><a href="/bulletin" class="{{ chemin starts with '/bulletin' ? 'active' : '' }}">Bulletin</a></li>
+            {% elseif is_granted('ROLE_ETUDIANT') %}
+                <li><a href="/mes-notes" class="{{ chemin starts with '/mes-notes' ? 'active' : '' }}">Mes notes</a></li>
+                <li><a href="/bulletin" class="{{ chemin starts with '/bulletin' ? 'active' : '' }}">Bulletin</a></li>
+            {% endif %}
+
+            {% if app.user %}
+                {% set nomAffiche = app.user.etudiant ? app.user.etudiant.prenom ~ ' ' ~ app.user.etudiant.nom : app.user.userIdentifier %}
+                {% set roleAffiche = is_granted('ROLE_ADMIN') ? 'Admin' : (is_granted('ROLE_PROF') ? 'Prof' : 'Étudiant') %}
+                <li><span style="color:#fff; opacity:.85; padding:0 .75rem;">{{ nomAffiche }} ({{ roleAffiche }})</span></li>
+                <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
+            {% else %}
+                <li><a href="{{ path('app_login') }}">Connexion</a></li>
+            {% endif %}
         </ul>
     </nav>
 

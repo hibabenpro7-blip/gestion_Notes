@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes notes{% endblock %}
+
+{% block body %}
+<h1>Mes notes</h1>
+
+{% if etudiant %}
+<div class="card">
+    <h2>{{ etudiant.nom }} {{ etudiant.prenom }}</h2>
+    <p>Classe : {{ etudiant.classe.nom }}</p>
+
+    <table>
+        <thead>
+            <tr><th>Module</th><th>Contrôle</th><th>Coef.</th><th>Note /20</th></tr>
+        </thead>
+        <tbody>
+        {% for n in notes|sort((a, b) => a.controle.module.nom <=> b.controle.module.nom) %}
+            <tr>
+                <td>{{ n.controle.module.nom }}</td>
+                <td>{{ n.controle.titre }}</td>
+                <td>{{ n.controle.coefficient }}</td>
+                <td>{{ n.note }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucune note pour le moment</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p><a href="{{ path('app_bulletin') }}">Voir mon bulletin</a></p>
+</div>
+{% else %}
+<div class="card">
+    <p>Votre compte n'est lié à aucun étudiant. Contactez l'administration.</p>
+</div>
+{% endif %}
+{% endblock %}

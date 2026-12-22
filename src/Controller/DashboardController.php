@@ -15,6 +15,11 @@ class DashboardController extends AbstractController
     #[Route('/', name: 'app_dashboard')]
     public function index(EntityManagerInterface $em): Response
     {
+        // Un étudiant n'a pas de tableau de bord : on l'envoie vers son bulletin
+        if ($this->isGranted('ROLE_ETUDIANT')) {
+            return $this->redirectToRoute('app_bulletin');
+        }
+
         return $this->render('dashboard/index.html.twig', [
             'nbClasses' => $em->getRepository(Classe::class)->count([]),
             'nbEtudiants' => $em->getRepository(Etudiant::class)->count([]),
