@@ -3,7 +3,7 @@
 {% block title %}Gestion des Modules{% endblock %}
 
 {% block body %}
-<h1>Gestion des Modules</h1>
+<h1>{{ estAdmin ? 'Gestion des Modules' : 'Mes modules' }}</h1>
 
 {% for type, messages in app.flashes %}
     {% for message in messages %}
@@ -11,6 +11,7 @@
     {% endfor %}
 {% endfor %}
 
+{% if estAdmin %}
 <section class="card">
     <h2>Ajouter un module</h2>
     <form method="post" action="{{ path('app_module') }}">
@@ -31,12 +32,16 @@
         <button type="submit">Ajouter</button>
     </form>
 </section>
+{% endif %}
 
 <section class="card">
     <h2>Liste des modules</h2>
     <table>
         <thead>
-            <tr><th>#</th><th>Module</th><th>Coefficient</th><th>Classe</th></tr>
+            <tr>
+                <th>#</th><th>Module</th><th>Coefficient</th><th>Classe</th>
+                {% if estAdmin %}<th>Prof</th>{% endif %}
+            </tr>
         </thead>
         <tbody>
         {% for module in modules %}
@@ -45,9 +50,12 @@
                 <td>{{ module.nom }}</td>
                 <td>{{ module.coefficient }}</td>
                 <td>{{ module.classe.nom }}</td>
+                {% if estAdmin %}
+                    <td>{{ module.prof ? module.prof.email : '—' }}</td>
+                {% endif %}
             </tr>
         {% else %}
-            <tr><td colspan="4">Aucun module pour le moment.</td></tr>
+            <tr><td colspan="5">Aucun module pour le moment.</td></tr>
         {% endfor %}
         </tbody>
     </table>

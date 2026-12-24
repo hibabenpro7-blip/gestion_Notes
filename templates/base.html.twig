@@ -14,13 +14,17 @@
     <nav class="navbar">
         <a class="brand" href="/">Gestion de Notes</a>
         <ul>
-            {% if is_granted('ROLE_PROF') %}
+            {% if is_granted('ROLE_ADMIN') %}
                 <li><a href="/" class="{{ chemin == '/' ? 'active' : '' }}">Accueil</a></li>
                 <li><a href="/classes" class="{{ chemin starts with '/classes' ? 'active' : '' }}">Classes</a></li>
                 <li><a href="/modules" class="{{ chemin starts with '/modules' ? 'active' : '' }}">Modules</a></li>
                 <li><a href="/controles" class="{{ chemin starts with '/controles' ? 'active' : '' }}">Contrôles</a></li>
                 <li><a href="/notes" class="{{ chemin starts with '/notes' ? 'active' : '' }}">Notes</a></li>
                 <li><a href="/bulletin" class="{{ chemin starts with '/bulletin' ? 'active' : '' }}">Bulletin</a></li>
+            {% elseif is_granted('ROLE_PROF') %}
+                <li><a href="/modules" class="{{ chemin starts with '/modules' ? 'active' : '' }}">Mes modules</a></li>
+                <li><a href="/controles" class="{{ chemin starts with '/controles' ? 'active' : '' }}">Contrôles</a></li>
+                <li><a href="/notes" class="{{ chemin starts with '/notes' ? 'active' : '' }}">Notes</a></li>
             {% elseif is_granted('ROLE_ETUDIANT') %}
                 <li><a href="/mes-notes" class="{{ chemin starts with '/mes-notes' ? 'active' : '' }}">Mes notes</a></li>
                 <li><a href="/bulletin" class="{{ chemin starts with '/bulletin' ? 'active' : '' }}">Bulletin</a></li>

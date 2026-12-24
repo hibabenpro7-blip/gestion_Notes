@@ -12,15 +12,25 @@
 
     <table>
         <thead>
-            <tr><th>Module</th><th>Contrôle</th><th>Coef.</th><th>Note /20</th></tr>
+            <tr><th>Module</th><th>Contrôle</th><th>Poids</th><th>Note /20</th></tr>
         </thead>
         <tbody>
         {% for n in notes|sort((a, b) => a.controle.module.nom <=> b.controle.module.nom) %}
             <tr>
                 <td>{{ n.controle.module.nom }}</td>
                 <td>{{ n.controle.titre }}</td>
-                <td>{{ n.controle.coefficient }}</td>
-                <td>{{ n.note }}</td>
+                <td>{{ n.controle.coefficient }} %</td>
+                <td>
+                    {% if n.statut == 'present' and n.note is not null %}
+                        {{ n.note|number_format(2, ',', ' ') }}
+                    {% elseif n.statut == 'absent_non_justifie' %}
+                        Absent (non justifié)
+                    {% elseif n.statut == 'absent_justifie' %}
+                        Absent (justifié), rattrapage à venir
+                    {% else %}
+                        Non saisie
+                    {% endif %}
+                </td>
             </tr>
         {% else %}
             <tr><td colspan="4">Aucune note pour le moment</td></tr>

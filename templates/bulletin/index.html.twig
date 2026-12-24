@@ -18,6 +18,7 @@
 </form>
 {% endif %}
 {% if etudiant %}
+{% set attente = lignes|filter(l => l.enAttente)|length > 0 %}
 <div class="card">
     <h2>{{ etudiant.nom }} {{ etudiant.prenom }}</h2>
     <p>Classe : {{ etudiant.classe.nom }}</p>
@@ -33,20 +34,53 @@
                 <td>{{ l.module.coefficient }}</td>
                 <td>
                     {% for d in l.details %}
-                        {{ d.controle.titre }} (coef {{ d.controle.coefficient }}) : {{ d.note }}<br>
+                        {{ d.controle.titre }} ({{ d.controle.type == 'examen' ? 75 : 25 }} %) :
+                        {% if d.statut == 'present' and d.note is not null %}
+                            {{ d.note|number_format(2, ',', ' ') }}
+                        {% elseif d.statut == 'absent_non_justifie' %}
+                            Absent (non justifié)
+                        {% elseif d.statut == 'absent_justifie' %}
+                            Absent (justifié), rattrapage à venir
+                        {% else %}
+                            Non saisie
+                        {% endif %}
+                        <br>
                     {% else %}
                         Aucune note
                     {% endfor %}
                 </td>
-                <td>{{ l.moyenne is not null ? l.moyenne|number_format(2, ',', ' ') : '-' }}</td>
+                <td>
+                    {% if l.moyenne is not null %}
+                        {{ l.moyenne|number_format(2, ',', ' ') }}
+                    {% elseif l.enAttente %}
+                        En attente
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
             </tr>
         {% endfor %}
         </tbody>
     </table>
 
     <p><strong>Moyenne générale :</strong>
-        {{ moyenneGenerale is not null ? moyenneGenerale|number_format(2, ',', ' ') ~ ' / 20' : '-' }}</p>
-    <p><strong>Décision :</strong> {{ decision ?? '-' }}</p>
+        {% if moyenneGenerale is not null %}
+            {{ moyenneGenerale|number_format(2, ',', ' ') }} / 20
+        {% elseif attente %}
+            En attente (il manque au moins une note)
+        {% else %}
+            -
+        {% endif %}
+    </p>
+    <p><strong>Décision :</strong>
+        {% if decision %}
+            {{ decision }}
+        {% elseif attente %}
+            En attente
+        {% else %}
+            -
+        {% endif %}
+    </p>
 
     <button type="button" onclick="window.print()">Imprimer / Télécharger en PDF</button>
 </div>

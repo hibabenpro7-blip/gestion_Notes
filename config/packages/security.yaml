@@ -1,17 +1,13 @@
 security:
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
-
     providers:
         app_user_provider:
             entity:
                 class: App\Entity\User
                 property: email
-
-    # L'admin a aussi tous les droits du prof
     role_hierarchy:
         ROLE_ADMIN: ROLE_PROF
-
     firewalls:
         dev:
             pattern: ^/(_profiler|_wdt|assets|build)/
@@ -25,10 +21,11 @@ security:
                 enable_csrf: true
             logout:
                 path: app_logout
-
     access_control:
         - { path: ^/login, roles: PUBLIC_ACCESS }
         - { path: ^/logout, roles: PUBLIC_ACCESS }
         - { path: ^/mes-notes, roles: ROLE_ETUDIANT }
-        - { path: ^/(classes|modules|controles|notes), roles: ROLE_PROF }
+        - { path: ^/bulletin, roles: [ROLE_ETUDIANT, ROLE_ADMIN] }
+        - { path: ^/(classes|etudiants), roles: ROLE_ADMIN }
+        - { path: ^/(modules|controles|notes), roles: ROLE_PROF }
         - { path: ^/, roles: IS_AUTHENTICATED_FULLY }

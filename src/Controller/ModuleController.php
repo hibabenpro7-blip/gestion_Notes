@@ -20,7 +20,14 @@ class ModuleController extends AbstractController
         ClasseRepository $classeRepository,
         ModuleRepository $moduleRepository
     ): Response {
+        $estAdmin = $this->isGranted('ROLE_ADMIN');
+
         if ($request->isMethod('POST')) {
+            // Seul l'administrateur peut ajouter un module
+            if (!$estAdmin) {
+                throw $this->createAccessDeniedException();
+            }
+
             $nom         = trim((string) $request->request->get('nom'));
             $coefficient = str_replace(',', '.', trim((string) $request->request->get('coefficient')));
             $classeId    = (int) $request->request->get('classe_id');
@@ -55,9 +62,15 @@ class ModuleController extends AbstractController
             return $this->redirectToRoute('app_module');
         }
 
+        // Admin : tous les modules. Prof : seulement les siens.
+        $modules = $estAdmin
+            ? $moduleRepository->findAll()
+            : $moduleRepository->findBy(['prof' => $this->getUser()]);
+
         return $this->render('module/index.html.twig', [
-            'classes' => $classeRepository->findBy([], ['nom' => 'ASC']),
-            'modules' => $moduleRepository->findAll(),
+            'classes'  => $classeRepository->findBy([], ['nom' => 'ASC']),
+            'modules'  => $modules,
+            'estAdmin' => $estAdmin,
         ]);
     }
 }
