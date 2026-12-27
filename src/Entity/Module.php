@@ -31,6 +31,9 @@ class Module
     #[ORM\OneToMany(targetEntity: Controle::class, mappedBy: 'module')]
     private Collection $controles;
 
+    #[ORM\ManyToOne]
+    private ?User $prof = null;
+
     public function __construct()
     {
         $this->controles = new ArrayCollection();
@@ -103,6 +106,18 @@ class Module
                 $controle->setModule(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getProf(): ?User
+    {
+        return $this->prof;
+    }
+
+    public function setProf(?User $prof): static
+    {
+        $this->prof = $prof;
 
         return $this;
     }

@@ -13,13 +13,8 @@
 
 <section class="card">
     <h2>Ajouter un contrôle</h2>
+    <p>Dans la note d'un module : le contrôle continu compte <strong>25 %</strong> et l'examen final <strong>75 %</strong>.</p>
     <form method="post" action="{{ path('app_controle') }}">
-        <label>Titre (ex. Contrôle Continu 1, TP, Examen Final)
-            <input type="text" name="titre" required>
-        </label>
-        <label>Coefficient
-            <input type="number" name="coefficient" min="0.1" step="any" required>
-        </label>
         <label>Module
             <select name="module_id" required>
                 <option value="">-- Choisir --</option>
@@ -27,6 +22,17 @@
                     <option value="{{ module.id }}">{{ module.classe.nom }} — {{ module.nom }}</option>
                 {% endfor %}
             </select>
+        </label>
+        <label>Type
+            <select name="type" required>
+                <option value="">-- Choisir --</option>
+                {% for valeur, libelle in types %}
+                    <option value="{{ valeur }}">{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Titre (facultatif)
+            <input type="text" name="titre" placeholder="Rempli automatiquement si vide">
         </label>
         <button type="submit">Ajouter</button>
     </form>
@@ -36,14 +42,14 @@
     <h2>Historique des contrôles</h2>
     <table>
         <thead>
-            <tr><th>#</th><th>Titre</th><th>Coefficient</th><th>Module</th><th>Classe</th></tr>
+            <tr><th>#</th><th>Titre</th><th>Type</th><th>Module</th><th>Classe</th></tr>
         </thead>
         <tbody>
         {% for controle in controles %}
             <tr>
                 <td>{{ controle.id }}</td>
                 <td>{{ controle.titre }}</td>
-                <td>{{ controle.coefficient }}</td>
+                <td>{{ controle.type == 'examen' ? 'Examen final (75 %)' : 'Contrôle continu (25 %)' }}</td>
                 <td>{{ controle.module.nom }}</td>
                 <td>{{ controle.module.classe.nom }}</td>
             </tr>

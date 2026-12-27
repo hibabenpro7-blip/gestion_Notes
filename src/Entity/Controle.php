@@ -31,6 +31,9 @@ class Controle
     #[ORM\OneToMany(targetEntity: Note::class, mappedBy: 'controle')]
     private Collection $notes;
 
+    #[ORM\Column(length: 20)]
+    private ?string $type = null;
+
     public function __construct()
     {
         $this->notes = new ArrayCollection();
@@ -103,6 +106,18 @@ class Controle
                 $note->setControle(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getType(): ?string
+    {
+        return $this->type;
+    }
+
+    public function setType(string $type): static
+    {
+        $this->type = $type;
 
         return $this;
     }

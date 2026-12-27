@@ -231,3 +231,55 @@ td.empty {
         display: none !important;
     }
 }
+
+/* Messages d'erreur */
+.alert-error,
+.alert-danger {
+    background: #fdecea;
+    color: #b83a2b;
+    border: 1px solid #f5c2bd;
+}
+
+/* Messages (succès / erreur) */
+.alert {
+    display: block;
+    padding: 0.85rem 1.1rem;
+    margin: 0 0 1rem;
+    border-radius: 10px;
+    font-weight: 600;
+    opacity: 1;
+    visibility: visible;
+}
+
+.alert-success {
+    background: #e8f5e9;
+    color: #14532D;
+    border: 1px solid #bfe3c3;
+}
+
+.alert-error,
+.alert-danger {
+    background: #fdecea;
+    color: #b83a2b;
+    border: 1px solid #f5c2bd;
+}
+
+/* Barre de recherche du menu */
+.recherche-nav input {
+    padding: 0.35rem 0.8rem;
+    width: 230px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.recherche-nav input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.recherche-nav input:focus {
+    outline: none;
+    background: #fff;
+    color: #1f2937;
+}

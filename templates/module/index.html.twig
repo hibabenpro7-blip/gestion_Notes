@@ -3,14 +3,9 @@
 {% block title %}Gestion des Modules{% endblock %}
 
 {% block body %}
-<h1>Gestion des Modules</h1>
+<h1>{{ estAdmin ? 'Gestion des Modules' : 'Mes modules' }}</h1>
 
-{% for type, messages in app.flashes %}
-    {% for message in messages %}
-        <p class="alert alert-{{ type }}">{{ message }}</p>
-    {% endfor %}
-{% endfor %}
-
+{% if estAdmin %}
 <section class="card">
     <h2>Ajouter un module</h2>
     <form method="post" action="{{ path('app_module') }}">
@@ -28,15 +23,32 @@
                 {% endfor %}
             </select>
         </label>
+        <label>Prof
+            <select name="prof_id">
+                <option value="">-- Aucun --</option>
+                {% for prof in profs %}
+                    <option value="{{ prof.id }}">{{ prof.email }}</option>
+                {% endfor %}
+            </select>
+        </label>
         <button type="submit">Ajouter</button>
     </form>
 </section>
+{% endif %}
 
 <section class="card">
     <h2>Liste des modules</h2>
-    <table>
+
+    <input type="search" id="filtre-modules"
+           placeholder="Rechercher un module, une classe ou un prof..."
+           style="width:100%; box-sizing:border-box; margin-bottom:1rem;">
+
+    <table id="table-modules">
         <thead>
-            <tr><th>#</th><th>Module</th><th>Coefficient</th><th>Classe</th></tr>
+            <tr>
+                <th>#</th><th>Module</th><th>Coefficient</th><th>Classe</th>
+                {% if estAdmin %}<th>Prof</th><th>Actions</th>{% endif %}
+            </tr>
         </thead>
         <tbody>
         {% for module in modules %}
@@ -45,11 +57,40 @@
                 <td>{{ module.nom }}</td>
                 <td>{{ module.coefficient }}</td>
                 <td>{{ module.classe.nom }}</td>
+                {% if estAdmin %}
+                    <td>{{ module.prof ? module.prof.email : '—' }}</td>
+                    <td>
+                        <a href="{{ path('app_module_edit', {id: module.id}) }}">Modifier</a>
+                        <form method="post" action="{{ path('app_module_delete', {id: module.id}) }}"
+                              style="display:inline"
+                              onsubmit="return confirm('Supprimer le module {{ module.nom|e('js') }} ? Ses contrôles et ses notes seront aussi supprimés.');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('supprimer_module_' ~ module.id) }}">
+                            <button type="submit">Supprimer</button>
+                        </form>
+                    </td>
+                {% endif %}
             </tr>
         {% else %}
-            <tr><td colspan="4">Aucun module pour le moment.</td></tr>
+            <tr><td colspan="6">Aucun module pour le moment.</td></tr>
         {% endfor %}
         </tbody>
     </table>
 </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var champ = document.getElementById('filtre-modules');
+            var lignes = document.querySelectorAll('#table-modules tbody tr');
+            if (!champ) { return; }
+            champ.addEventListener('input', function () {
+                var q = champ.value.trim().toLowerCase();
+                lignes.forEach(function (ligne) {
+                    ligne.style.display = ligne.textContent.toLowerCase().indexOf(q) === -1 ? 'none' : '';
+                });
+            });
+        });
+    </script>
 {% endblock %}

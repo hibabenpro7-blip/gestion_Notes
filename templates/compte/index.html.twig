@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte{% endblock %}
+
+{% block body %}
+<h1>Mon compte</h1>
+
+{% for erreur in erreurs %}
+    <p class="alert alert-error">{{ erreur }}</p>
+{% endfor %}
+
+<section class="card">
+    <p><strong>Identifiant :</strong> {{ user.userIdentifier }}</p>
+</section>
+
+<section class="card">
+    <h2>Changer mon mot de passe</h2>
+    <form method="post" action="{{ path('app_compte') }}">
+        <label>Mot de passe actuel
+            <input type="password" name="actuel" autocomplete="current-password" required>
+        </label>
+        <label>Nouveau mot de passe (8 caractères minimum)
+            <input type="password" name="nouveau" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label>Confirmer le nouveau mot de passe
+            <input type="password" name="confirmer" autocomplete="new-password" minlength="8" required>
+        </label>
+        <button type="submit">Enregistrer</button>
+    </form>
+</section>
+{% endblock %}

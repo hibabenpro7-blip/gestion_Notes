@@ -13,6 +13,11 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ControleController extends AbstractController
 {
+    private const TYPES = [
+        'cc'     => 'Contrôle continu',
+        'examen' => 'Examen final',
+    ];
+
     #[Route('/controles', name: 'app_controle', methods: ['GET', 'POST'])]
     public function index(
         Request $request,
@@ -20,21 +25,36 @@ class ControleController extends AbstractController
         ModuleRepository $moduleRepository,
         ControleRepository $controleRepository
     ): Response {
+        $estAdmin = $this->isGranted('ROLE_ADMIN');
+
+        // Admin : tous les modules. Prof : seulement les siens.
+        $modules = $estAdmin
+            ? $moduleRepository->findAll()
+            : $moduleRepository->findBy(['prof' => $this->getUser()]);
+
         if ($request->isMethod('POST')) {
-            $titre       = trim((string) $request->request->get('titre'));
-            $coefficient = str_replace(',', '.', trim((string) $request->request->get('coefficient')));
-            $moduleId    = (int) $request->request->get('module_id');
-            $module      = $moduleId > 0 ? $moduleRepository->find($moduleId) : null;
+            $titre    = trim((string) $request->request->get('titre'));
+            $type     = (string) $request->request->get('type');
+            $moduleId = (int) $request->request->get('module_id');
+
+            // Le module choisi doit faire partie des modules autorisés
+            $module = null;
+            foreach ($modules as $m) {
+                if ($m->getId() === $moduleId) {
+                    $module = $m;
+                    break;
+                }
+            }
 
             $erreurs = [];
-            if ($titre === '') {
-                $erreurs[] = "Le titre du contrôle est obligatoire.";
-            }
-            if (!is_numeric($coefficient) || (float) $coefficient <= 0) {
-                $erreurs[] = "Le coefficient doit être un nombre supérieur à 0.";
+            if (!isset(self::TYPES[$type])) {
+                $erreurs[] = "Veuillez choisir le type de contrôle.";
             }
             if (!$module) {
                 $erreurs[] = "Veuillez choisir un module.";
+            }
+            if (!$erreurs && $controleRepository->findOneBy(['module' => $module, 'type' => $type])) {
+                $erreurs[] = "Ce module a déjà un « " . self::TYPES[$type] . " ».";
             }
 
             if ($erreurs) {
@@ -43,8 +63,9 @@ class ControleController extends AbstractController
                 }
             } else {
                 $controle = new Controle();
-                $controle->setTitre($titre);
-                $controle->setCoefficient((float) $coefficient);
+                $controle->setTitre($titre !== '' ? $titre : self::TYPES[$type]);
+                $controle->setType($type);
+                $controle->setCoefficient(1);   // le poids (25 % / 75 %) dépend du type, voir BulletinCalculator
                 $controle->setModule($module);
                 $em->persist($controle);
                 $em->flush();
@@ -55,9 +76,13 @@ class ControleController extends AbstractController
             return $this->redirectToRoute('app_controle');
         }
 
+        // Contrôles des modules autorisés seulement
+        $controles = $controleRepository->findBy(['module' => $modules], ['id' => 'DESC']);
+
         return $this->render('controle/index.html.twig', [
-            'modules'   => $moduleRepository->findAll(),
-            'controles' => $controleRepository->findBy([], ['id' => 'DESC']),
+            'modules'   => $modules,
+            'controles' => $controles,
+            'types'     => self::TYPES,
         ]);
     }
 }

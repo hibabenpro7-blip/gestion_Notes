@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recherche{% endblock %}
+
+{% block body %}
+<h1>Recherche</h1>
+
+<section class="card">
+    <form method="get" action="{{ path('app_recherche') }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="Étudiant, matière, classe ou prof..."
+               style="width:100%; box-sizing:border-box;" autofocus>
+    </form>
+</section>
+
+{% if q == '' %}
+    <section class="card"><p>Tape un nom d'étudiant, une matière, une classe ou un email de prof.</p></section>
+{% else %}
+    <section class="card">
+        <h2>Étudiants ({{ etudiants|length }})</h2>
+        <table>
+            <thead><tr><th>Nom</th><th>Prénom</th><th>Classe</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for e in etudiants %}
+                <tr>
+                    <td>{{ e.nom }}</td>
+                    <td>{{ e.prenom }}</td>
+                    <td>{{ e.classe.nom }}</td>
+                    <td>
+                        <a href="{{ path('app_bulletin', {etudiant: e.id}) }}">Bulletin</a>
+                        <a href="{{ path('app_etudiant_edit', {id: e.id}) }}">Modifier</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4">Aucun étudiant trouvé.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>Matières ({{ modules|length }})</h2>
+        <table>
+            <thead><tr><th>Module</th><th>Coefficient</th><th>Classe</th><th>Prof</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for m in modules %}
+                <tr>
+                    <td>{{ m.nom }}</td>
+                    <td>{{ m.coefficient }}</td>
+                    <td>{{ m.classe.nom }}</td>
+                    <td>{{ m.prof ? m.prof.email : '—' }}</td>
+                    <td><a href="{{ path('app_module_edit', {id: m.id}) }}">Modifier</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">Aucune matière trouvée.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>Profs ({{ profs|length }})</h2>
+        <table>
+            <thead><tr><th>Email</th><th>Modules enseignés</th></tr></thead>
+            <tbody>
+            {% for p in profs %}
+                <tr>
+                    <td>{{ p.prof.email }}</td>
+                    <td>
+                        {% for m in p.modules %}
+                            {{ m.nom }} ({{ m.classe.nom }}){{ not loop.last ? ', ' : '' }}
+                        {% else %}
+                            Aucun module
+                        {% endfor %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="2">Aucun prof trouvé.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endif %}
+{% endblock %}
