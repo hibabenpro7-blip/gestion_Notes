@@ -30,10 +30,18 @@
                 <li><a href="/bulletin" class="{{ chemin starts with '/bulletin' ? 'active' : '' }}">Bulletin</a></li>
             {% endif %}
 
+            {% if is_granted('ROLE_ADMIN') %}
+                <li>
+                    <form method="get" action="{{ path('app_recherche') }}" class="recherche-nav">
+                        <input type="search" name="q" value="{{ app.request.query.get('q') }}" placeholder="Rechercher étudiant, matière, prof...">
+                    </form>
+                </li>
+            {% endif %}
+
             {% if app.user %}
                 {% set nomAffiche = app.user.etudiant ? app.user.etudiant.prenom ~ ' ' ~ app.user.etudiant.nom : app.user.userIdentifier %}
                 {% set roleAffiche = is_granted('ROLE_ADMIN') ? 'Admin' : (is_granted('ROLE_PROF') ? 'Prof' : 'Étudiant') %}
-                <li><span style="color:#fff; opacity:.85; padding:0 .75rem;">{{ nomAffiche }} ({{ roleAffiche }})</span></li>
+                <li><a href="{{ path('app_compte') }}" class="{{ chemin starts with '/mon-compte' ? 'active' : '' }}" title="Mon compte">{{ nomAffiche }} ({{ roleAffiche }})</a></li>
                 <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
             {% else %}
                 <li><a href="{{ path('app_login') }}">Connexion</a></li>

@@ -34,6 +34,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
     private ?Etudiant $etudiant = null;
 
+    // Vrai tant que l'utilisateur n'a pas remplacé son mot de passe provisoire
+    #[ORM\Column]
+    private bool $doitChangerMotDePasse = false;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -105,7 +109,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $data = (array) $this;
         $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
-        
+
         return $data;
     }
 
@@ -117,6 +121,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setEtudiant(?Etudiant $etudiant): static
     {
         $this->etudiant = $etudiant;
+
+        return $this;
+    }
+
+    public function isDoitChangerMotDePasse(): bool
+    {
+        return $this->doitChangerMotDePasse;
+    }
+
+    public function setDoitChangerMotDePasse(bool $doitChangerMotDePasse): static
+    {
+        $this->doitChangerMotDePasse = $doitChangerMotDePasse;
 
         return $this;
     }

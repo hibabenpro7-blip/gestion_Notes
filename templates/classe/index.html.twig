@@ -27,16 +27,25 @@
         <h2>Effectifs par classe</h2>
         <table>
             <thead>
-                <tr><th>Classe</th><th>Effectif</th></tr>
+                <tr><th>Classe</th><th>Effectif</th><th>Actions</th></tr>
             </thead>
             <tbody>
             {% for classe in classes %}
                 <tr>
                     <td>{{ classe.nom }}</td>
                     <td>{{ classe.etudiants|length }}</td>
+                    <td>
+                        <a href="{{ path('app_classe_edit', {id: classe.id}) }}">Modifier</a>
+                        <form method="post" action="{{ path('app_classe_delete', {id: classe.id}) }}"
+                              style="display:inline"
+                              onsubmit="return confirm('Supprimer la classe {{ classe.nom|e('js') }} ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('supprimer_classe_' ~ classe.id) }}">
+                            <button type="submit">Supprimer</button>
+                        </form>
+                    </td>
                 </tr>
             {% else %}
-                <tr><td colspan="2" class="empty">Aucune classe enregistrée.</td></tr>
+                <tr><td colspan="3" class="empty">Aucune classe enregistrée.</td></tr>
             {% endfor %}
             </tbody>
         </table>
@@ -46,7 +55,7 @@
         <h2>Liste des étudiants</h2>
         <table>
             <thead>
-                <tr><th>Nom</th><th>Prénom</th><th>Classe</th></tr>
+                <tr><th>Nom</th><th>Prénom</th><th>Classe</th><th>Compte</th><th>Actions</th></tr>
             </thead>
             <tbody>
             {% for etudiant in etudiants %}
@@ -54,9 +63,19 @@
                     <td>{{ etudiant.nom }}</td>
                     <td>{{ etudiant.prenom }}</td>
                     <td>{{ etudiant.classe.nom }}</td>
+                    <td>{{ comptes[etudiant.id] ?? '—' }}</td>
+                    <td>
+                        <a href="{{ path('app_etudiant_edit', {id: etudiant.id}) }}">Modifier</a>
+                        <form method="post" action="{{ path('app_etudiant_delete', {id: etudiant.id}) }}"
+                              style="display:inline"
+                              onsubmit="return confirm('Supprimer l\'étudiant {{ (etudiant.prenom ~ ' ' ~ etudiant.nom)|e('js') }} ? Ses notes et son compte de connexion seront aussi supprimés.');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('supprimer_etudiant_' ~ etudiant.id) }}">
+                            <button type="submit">Supprimer</button>
+                        </form>
+                    </td>
                 </tr>
             {% else %}
-                <tr><td colspan="3" class="empty">Aucun étudiant inscrit.</td></tr>
+                <tr><td colspan="5" class="empty">Aucun étudiant inscrit.</td></tr>
             {% endfor %}
             </tbody>
         </table>

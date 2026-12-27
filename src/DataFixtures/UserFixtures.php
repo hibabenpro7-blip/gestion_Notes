@@ -8,12 +8,19 @@ use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 
 class UserFixtures extends Fixture implements DependentFixtureInterface
 {
-    public function __construct(private UserPasswordHasherInterface $hasher)
-    {
+    /** Mots de passe provisoires notés pour le fichier var/comptes-demo.txt */
+    private array $comptes = [];
+
+    public function __construct(
+        private UserPasswordHasherInterface $hasher,
+        #[Autowire('%kernel.project_dir%')] private string $projectDir
+    ) {
     }
 
     public function getDependencies(): array
@@ -24,7 +31,10 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
 
     public function load(ObjectManager $manager): void
     {
-        $this->creer($manager, 'admin@emsi.ma', 'admin123', ['ROLE_ADMIN']);
+        // Administrateurs
+        $this->creer($manager, 'admin@emsi.ma', 'Admin', ['ROLE_ADMIN']);
+        $this->creer($manager, 'a.alami@emsi.ma', 'Admin', ['ROLE_ADMIN']);
+        $this->creer($manager, 'r.berrada@emsi.ma', 'Admin', ['ROLE_ADMIN']);
 
         // Prof de chaque module : classe => [matière => email du prof]
         $affectations = [
@@ -50,29 +60,85 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
             }
             // Un prof peut enseigner plusieurs modules : on ne crée son compte qu'une fois
             if (!isset($profs[$email])) {
-                $profs[$email] = $this->creer($manager, $email, 'prof123', ['ROLE_PROF']);
+                $profs[$email] = $this->creer($manager, $email, 'Prof', ['ROLE_PROF']);
             }
             $module->setProf($profs[$email]);
         }
 
-        // Un compte pour chaque étudiant
+        // Un compte pour chaque étudiant, avec un email construit à partir de son nom
+        $utilises = [];
         $etudiants = $manager->getRepository(Etudiant::class)->findBy([], ['id' => 'ASC']);
-        foreach ($etudiants as $i => $etudiant) {
-            $user = $this->creer($manager, 'etudiant' . ($i + 1) . '@emsi.ma', 'etudiant123', ['ROLE_ETUDIANT']);
+        foreach ($etudiants as $etudiant) {
+            $email = $this->emailEtudiant($etudiant, $utilises);
+            $user = $this->creer($manager, $email, 'Étudiant', ['ROLE_ETUDIANT']);
             $user->setEtudiant($etudiant);
         }
 
         $manager->flush();
+
+        $this->ecrireFichierComptes();
     }
 
-    private function creer(ObjectManager $manager, string $email, string $motDePasse, array $roles): User
+    /** prenom.nom@emsi-edu.ma, sans accents ni espaces, avec un numéro en cas de doublon. */
+    private function emailEtudiant(Etudiant $etudiant, array &$utilises): string
     {
+        $slugger = new AsciiSlugger();
+        $prenom = $slugger->slug((string) $etudiant->getPrenom())->lower()->toString();
+        $nom = $slugger->slug((string) $etudiant->getNom())->lower()->toString();
+
+        $base = $prenom . '.' . $nom;
+        $email = $base . '@emsi-edu.ma';
+        $i = 2;
+        while (isset($utilises[$email])) {
+            $email = $base . $i . '@emsi-edu.ma';
+            $i++;
+        }
+        $utilises[$email] = true;
+
+        return $email;
+    }
+
+    /** Mot de passe aléatoire de 12 caractères (sans caractères ambigus : 0, O, 1, l, I). */
+    private function genererMotDePasse(): string
+    {
+        $alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $motDePasse = '';
+        for ($i = 0; $i < 12; $i++) {
+            $motDePasse .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
+
+        return $motDePasse;
+    }
+
+    private function creer(ObjectManager $manager, string $email, string $profil, array $roles): User
+    {
+        $motDePasse = $this->genererMotDePasse();
+
         $user = new User();
         $user->setEmail($email);
         $user->setRoles($roles);
         $user->setPassword($this->hasher->hashPassword($user, $motDePasse));
+        // Mot de passe provisoire : à remplacer à la première connexion
+        $user->setDoitChangerMotDePasse(true);
         $manager->persist($user);
 
+        $this->comptes[] = [$profil, $email, $motDePasse];
+
         return $user;
+    }
+
+    private function ecrireFichierComptes(): void
+    {
+        $lignes = [
+            'COMPTES DE DEMONSTRATION',
+            'Mots de passe provisoires : chacun doit etre change a la premiere connexion.',
+            'Ce fichier est regenere a chaque rechargement des fixtures.',
+            '',
+        ];
+        foreach ($this->comptes as [$profil, $email, $motDePasse]) {
+            $lignes[] = sprintf('%-9s | %-36s | %s', $profil, $email, $motDePasse);
+        }
+
+        file_put_contents($this->projectDir . '/var/comptes-demo.txt', implode(PHP_EOL, $lignes) . PHP_EOL);
     }
 }

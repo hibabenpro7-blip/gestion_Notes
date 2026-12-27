@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier le module{% endblock %}
+
+{% block body %}
+<h1>Modifier le module {{ module.nom }}</h1>
+
+{% for erreur in erreurs %}
+    <p class="alert alert-error">{{ erreur }}</p>
+{% endfor %}
+
+<section class="card">
+    <form method="post" action="{{ path('app_module_edit', {id: module.id}) }}">
+        <label>Nom du module
+            <input type="text" name="nom" value="{{ module.nom }}" required>
+        </label>
+        <label>Coefficient
+            <input type="number" name="coefficient" min="0.1" step="any" value="{{ module.coefficient }}" required>
+        </label>
+        <label>Classe
+            <select name="classe_id" required>
+                {% for classe in classes %}
+                    <option value="{{ classe.id }}" {{ module.classe and module.classe.id == classe.id ? 'selected' : '' }}>{{ classe.nom }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Prof
+            <select name="prof_id">
+                <option value="">-- Aucun --</option>
+                {% for prof in profs %}
+                    <option value="{{ prof.id }}" {{ module.prof and module.prof.id == prof.id ? 'selected' : '' }}>{{ prof.email }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Enregistrer</button>
+        <a href="{{ path('app_module') }}">Annuler</a>
+    </form>
+</section>
+{% endblock %}

@@ -26,6 +26,6 @@ security:
         - { path: ^/logout, roles: PUBLIC_ACCESS }
         - { path: ^/mes-notes, roles: ROLE_ETUDIANT }
         - { path: ^/bulletin, roles: [ROLE_ETUDIANT, ROLE_ADMIN] }
-        - { path: ^/(classes|etudiants), roles: ROLE_ADMIN }
+        - { path: ^/(classes|etudiants|recherche), roles: ROLE_ADMIN }
         - { path: ^/(modules|controles|notes), roles: ROLE_PROF }
         - { path: ^/, roles: IS_AUTHENTICATED_FULLY }

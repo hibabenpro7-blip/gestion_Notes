@@ -34,7 +34,7 @@
                 <td>{{ l.module.coefficient }}</td>
                 <td>
                     {% for d in l.details %}
-                        {{ d.controle.titre }} ({{ d.controle.type == 'examen' ? 75 : 25 }} %) :
+                        {{ d.controle.type == 'examen' ? 'Examen final' : 'Contrôle continu' }} :
                         {% if d.statut == 'present' and d.note is not null %}
                             {{ d.note|number_format(2, ',', ' ') }}
                         {% elseif d.statut == 'absent_non_justifie' %}
