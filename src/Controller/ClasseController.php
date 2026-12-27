@@ -8,6 +8,7 @@ use App\Entity\Note;
 use App\Entity\User;
 use App\Form\ClasseType;
 use App\Form\EtudiantType;
+use App\Service\CreateurDeComptes;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class ClasseController extends AbstractController
 {
     #[Route('/classes', name: 'app_classes')]
-    public function index(Request $request, EntityManagerInterface $em): Response
+    public function index(Request $request, EntityManagerInterface $em, CreateurDeComptes $createur): Response
     {
         $classeForm = $this->createForm(ClasseType::class, new Classe());
         $etudiantForm = $this->createForm(EtudiantType::class, new Etudiant());
@@ -33,9 +34,18 @@ class ClasseController extends AbstractController
 
         $etudiantForm->handleRequest($request);
         if ($etudiantForm->isSubmitted() && $etudiantForm->isValid()) {
-            $em->persist($etudiantForm->getData());
+            $etudiant = $etudiantForm->getData();
+            $em->persist($etudiant);
+
+            // Création automatique du compte de connexion de l'étudiant
+            [$compte, $motDePasse] = $createur->creerPourEtudiant($etudiant);
             $em->flush();
-            $this->addFlash('success', 'Étudiant inscrit avec succès.');
+
+            $this->addFlash('success', sprintf(
+                'Étudiant inscrit. Compte créé : %s, mot de passe provisoire : %s (à transmettre à l\'étudiant, affiché une seule fois ; il devra le changer à sa première connexion).',
+                $compte->getEmail(),
+                $motDePasse
+            ));
 
             return $this->redirectToRoute('app_classes');
         }
@@ -142,7 +152,8 @@ class ClasseController extends AbstractController
 
         // 2) son compte de connexion
         $compte = $em->getRepository(User::class)->findOneBy(['etudiant' => $etudiant]);
-        if ($compte) {            $em->remove($compte);
+        if ($compte) {
+            $em->remove($compte);
         }
 
         // 3) l'étudiant lui-même
